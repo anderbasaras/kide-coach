@@ -77,4 +77,7 @@ ignore = ["ANN401"] # Any is sometimes the honest type (e.g. raw YAML)
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = ["-ra", "--strict-markers", "--strict-config"]
+# Tests that call the real Anthropic API are excluded by default (and in CI).
+# Run them locally with: uv run pytest -m live_api
+addopts = ["-ra", "--strict-markers", "--strict-config", "-m", "not live_api"]
+markers = ["live_api: calls the real Anthropic API (needs ANTHROPIC_API_KEY; costs money)"]

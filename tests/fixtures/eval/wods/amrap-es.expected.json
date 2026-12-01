@@ -1,0 +1,33 @@
+{
+  "reading": {
+    "format": "amrap",
+    "confidence": "high",
+    "result": "6+12",
+    "blocks": [
+      {
+        "format": "amrap",
+        "duration_min": 15,
+        "movements": [
+          {
+            "movement_id": "pull_up",
+            "name": "dominadas",
+            "reps": 10
+          },
+          {
+            "movement_id": "push_up",
+            "name": "flexiones",
+            "reps": 15
+          },
+          {
+            "movement_id": "air_squat",
+            "name": "sentadillas al aire",
+            "reps": 20
+          }
+        ]
+      }
+    ]
+  },
+  "accepted": "first_try",
+  "model": "hand-written",
+  "date": "2026-12-01"
+}

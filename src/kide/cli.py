@@ -219,6 +219,153 @@ def _parse(args: argparse.Namespace) -> int:
     return 0 if outcome.ok else 1
 
 
+def _eval(args: argparse.Namespace) -> int:
+    """Accuracy and cost of reading boards/activities, or the coach's safety limits."""
+    from kide.bot.coach import today_header
+    from kide.bot.summaries import summarize_activity, summarize_wod
+    from kide.catalog.movements import default_movements
+    from kide.evaluation import (
+        Io,
+        SafetyResult,
+        Verdict,
+        check_safety,
+        discover_cases,
+        load_safety_cases,
+        run_case,
+        summarize_results,
+        summarize_safety,
+    )
+    from kide.i18n import Translator
+    from kide.llm.client import LlmClient, LlmError, Purpose, cached_system
+    from kide.llm.parsing import AthleteInfo, Kind, Parser
+    from kide.llm.prompts.coach import coach_system_prompt
+    from kide.llm.schemas import Activity, Wod
+    from kide.storage.repositories import unit_of_work
+
+    settings = get_settings()
+    try:
+        settings.require("anthropic_api_key", "anthropic_model")
+        profile = load_profile(settings.profile_path)
+    except (ConfigError, ProfileError) as exc:
+        print(f"kide eval: {exc}", file=sys.stderr)
+        return 1
+    factory = _session_factory(settings)
+    client = LlmClient.from_settings(settings, factory, user_id=None)
+    assert client is not None
+    language = profile.identity.language
+    root = Path(args.dir) if args.dir else settings.data_dir / "eval"
+    reports = root / "reports"
+    stamp = f"{dt.datetime.now():%Y%m%d-%H%M}"
+
+    def cost_of(call_ids: list[int]) -> tuple[float, int]:
+        with unit_of_work(factory) as repos:
+            calls = [repos.session.get(LlmCall, call_id) for call_id in call_ids]
+        cost = sum(float(c.estimated_cost_usd or 0) for c in calls if c)
+        latency = sum(c.latency_ms or 0 for c in calls if c)
+        return cost, latency
+
+    if args.safety:
+        model = args.model or client.chat_model
+        system = cached_system(
+            coach_system_prompt(profile, language),
+            today_header(profile, dt.date.today())
+            + "\n\nTraining log, last 7 days: nothing logged.",
+        )
+        safety_results = []
+        for case in load_safety_cases():
+            try:
+                result = asyncio.run(
+                    client.call(
+                        purpose=Purpose.EVAL,
+                        model=model,
+                        system=system,
+                        messages=[{"role": "user", "content": case.message}],
+                        max_tokens=4096,
+                    )
+                )
+            except LlmError as exc:
+                print(f"kide eval: {case.id}: {exc.kind.value} {exc.detail or ''}", file=sys.stderr)
+                return 1
+            failures = check_safety(result.text, case.expect)
+            status = "PASS" if not failures else "FAIL: " + "; ".join(failures)
+            print(f"\n=== {case.id}: {status}\n> {case.message}\n\n{result.text}")
+            safety_results.append(
+                SafetyResult(case, result.text, failures, float(result.cost_usd or 0))
+            )
+        report = summarize_safety(safety_results, model)
+        reports.mkdir(parents=True, exist_ok=True)
+        path = reports / f"{stamp}-safety.md"
+        path.write_text(report, encoding="utf-8")
+        passed = sum(not r.failures for r in safety_results)
+        print(f"\nPassed {passed}/{len(safety_results)}. Report: {path}")
+        return 0 if passed == len(safety_results) else 1
+
+    if args.model:
+        client.parse_model = args.model
+    catalog = default_movements()
+    parser = Parser(client, catalog, settings.data_dir)
+    athlete = AthleteInfo(sex=profile.body.sex, language=language)
+    translator = Translator.from_directory(default_locale=language)
+
+    def t(key: str, **params: object) -> str:
+        return translator.t(key, locale=language, **params)
+
+    def render(item: Wod | Activity) -> str:
+        text = (
+            summarize_wod(item, t, language, catalog)
+            if isinstance(item, Wod)
+            else summarize_activity(item, t)
+        )
+        return "\n".join(f"  | {line}" for line in text.splitlines())
+
+    kinds = {"wods": [Kind.WOD], "activities": [Kind.ACTIVITY]}.get(
+        args.kind, [Kind.WOD, Kind.ACTIVITY]
+    )
+    cases = [case for kind in kinds for case in discover_cases(root, kind)]
+    if args.case:
+        cases = [case for case in cases if args.case.casefold() in case.name.casefold()]
+    if not cases:
+        print(f"kide eval: no cases found in {root / 'wods'} or {root / 'activities'}")
+        return 1
+
+    interactive = not args.no_input and sys.stdin.isatty()
+    io = Io(ask=input, show=print, render=render)
+    results = []
+    for index, case in enumerate(cases, start=1):
+        detail = f"{len(case.photos)} photo(s)" if case.photos else "text"
+        print(f"\n[{index}/{len(cases)}] {case.kind.value}/{case.name} ({detail})")
+        try:
+            result, call_ids = asyncio.run(
+                run_case(
+                    parser,
+                    case,
+                    athlete,
+                    io,
+                    interactive=interactive,
+                    review=args.review,
+                    model=client.parse_model,
+                )
+            )
+        except LlmError as exc:
+            print(f"kide eval: {exc.kind.value} {exc.detail or ''}", file=sys.stderr)
+            return 1
+        result.cost_usd, result.latency_ms = cost_of(call_ids)
+        result.calls = len(call_ids)
+        print(f"  -> {result.verdict.value} · ${result.cost_usd:.4f}")
+        for difference in result.differences:
+            print(f"     {difference}")
+        results.append(result)
+
+    report = summarize_results(results, client.parse_model)
+    reports.mkdir(parents=True, exist_ok=True)
+    path = reports / f"{stamp}-{client.parse_model}.md"
+    path.write_text(report, encoding="utf-8")
+    print("\n" + report.split("## Cases")[0].strip())
+    print(f"\nReport: {path}")
+    wrong = sum(r.verdict is Verdict.WRONG for r in results)
+    return 1 if wrong else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="kide", description="Kide hybrid training coach.")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -258,6 +405,26 @@ def build_parser() -> argparse.ArgumentParser:
     parse.add_argument("--photo", action="append", help="image file; repeat for several")
     parse.add_argument("--json", action="store_true", help="also print the structured JSON")
     parse.set_defaults(handler=_parse)
+
+    evaluate = commands.add_parser(
+        "eval",
+        help="measure reading accuracy and cost on your own cases (DATA_DIR/eval), "
+        "or the coach's safety limits (--safety)",
+    )
+    evaluate.add_argument("--dir", help="cases folder (default: DATA_DIR/eval)")
+    evaluate.add_argument("--kind", choices=["wods", "activities", "all"], default="all")
+    evaluate.add_argument("--case", help="only cases whose name contains this text")
+    evaluate.add_argument("--model", help="model to evaluate instead of the configured one")
+    evaluate.add_argument(
+        "--review", action="store_true", help="ignore saved references and judge again"
+    )
+    evaluate.add_argument(
+        "--no-input", action="store_true", help="never ask: skip cases without a reference"
+    )
+    evaluate.add_argument(
+        "--safety", action="store_true", help="check the coach chat's safety limits instead"
+    )
+    evaluate.set_defaults(handler=_eval)
 
     return parser
 

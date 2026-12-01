@@ -1,0 +1,10 @@
+{
+  "reading": {
+    "type": "bike",
+    "duration_min": 45,
+    "confidence": "high"
+  },
+  "accepted": "first_try",
+  "model": "hand-written",
+  "date": "2026-12-01"
+}

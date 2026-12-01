@@ -1,0 +1,37 @@
+{
+  "reading": {
+    "format": "for_time",
+    "confidence": "high",
+    "blocks": [
+      {
+        "format": "for_time",
+        "rounds": 4,
+        "movements": [
+          {
+            "movement_id": "ski",
+            "name": "ski",
+            "distance_m": 1000
+          },
+          {
+            "movement_id": "sled_push",
+            "name": "sled push",
+            "distance_m": 50
+          },
+          {
+            "movement_id": "burpee_broad_jump",
+            "name": "burpee broad jumps",
+            "reps": 20
+          },
+          {
+            "movement_id": "run",
+            "name": "run",
+            "distance_m": 500
+          }
+        ]
+      }
+    ]
+  },
+  "accepted": "first_try",
+  "model": "hand-written",
+  "date": "2026-12-01"
+}

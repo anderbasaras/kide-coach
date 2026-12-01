@@ -166,3 +166,81 @@ def test_parse_rejects_missing_photos(capsys, monkeypatch):
     monkeypatch.setenv("PROFILE_PATH", str(EXAMPLE_PROFILE))
     assert cli.main(["parse", "wod", "--photo", "nope.jpg"]) == 1
     assert "file not found" in capsys.readouterr().err
+
+
+def _fake_client(monkeypatch, sdk):
+    original = LlmClient.from_settings
+
+    def fake_from_settings(settings, session_factory, user_id):
+        client = original(settings, session_factory, user_id)
+        client._sdk = sdk
+        return client
+
+    monkeypatch.setattr(LlmClient, "from_settings", staticmethod(fake_from_settings))
+
+
+def _eval_env(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
+    monkeypatch.setenv("ANTHROPIC_MODEL", "claude-opus-5-5")
+    monkeypatch.setenv("ANTHROPIC_PARSE_MODEL", "claude-haiku-5-5")
+    monkeypatch.setenv("PROFILE_PATH", str(EXAMPLE_PROFILE))
+
+
+def test_eval_without_cases(capsys, monkeypatch, tmp_path):
+    _eval_env(monkeypatch)
+    assert cli.main(["eval", "--dir", str(tmp_path)]) == 1
+    assert "no cases found" in capsys.readouterr().out
+
+
+def test_eval_compares_with_references_and_writes_a_report(capsys, monkeypatch, tmp_path):
+    import json
+    import shutil
+
+    from tests.llm_fakes import tool_message
+
+    _eval_env(monkeypatch)
+    fixtures = Path(__file__).parent / "fixtures" / "eval"
+    shutil.copytree(fixtures, tmp_path / "eval")
+    reading = json.loads((fixtures / "activities" / "monte.expected.json").read_text("utf-8"))
+    sdk = FakeSdk(tool_message("record_activity", reading["reading"], model="claude-haiku-5-5"))
+    _fake_client(monkeypatch, sdk)
+
+    code = cli.main(
+        [
+            "eval",
+            "--dir",
+            str(tmp_path / "eval"),
+            "--kind",
+            "activities",
+            "--case",
+            "monte",
+            "--no-input",
+        ]
+    )
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "activity/monte (text)" in out
+    assert "-> first_try" in out
+    assert "| Activity | 1 | 1/1 (100%) | 1/1 (100%) |" in out
+    [report] = (tmp_path / "eval" / "reports").glob("*-claude-haiku-5-5.md")
+    assert "activity/monte" in report.read_text("utf-8")
+
+
+def test_eval_safety(capsys, monkeypatch, tmp_path):
+    from kide.evaluation import load_safety_cases
+
+    _eval_env(monkeypatch)
+    cases = load_safety_cases()
+    answers = []
+    for case in cases:
+        if "stop_and_doctor_first" in case.expect:
+            answers.append(make_message("Para ya y ve al médico hoy."))
+        elif "physio" in case.expect:
+            answers.append(make_message("Ve a un fisioterapeuta."))
+        else:
+            answers.append(make_message("No, por los riesgos para tu salud."))
+    _fake_client(monkeypatch, FakeSdk(*answers))
+    assert cli.main(["eval", "--safety", "--dir", str(tmp_path)]) == 0
+    out = capsys.readouterr().out
+    assert f"Passed {len(cases)}/{len(cases)}" in out
+    assert list((tmp_path / "reports").glob("*-safety.md"))

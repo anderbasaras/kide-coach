@@ -1,0 +1,13 @@
+{
+  "reading": {
+    "type": "run",
+    "duration_min": 54,
+    "distance_km": 10.2,
+    "avg_hr_bpm": 148,
+    "rpe": 4,
+    "confidence": "high"
+  },
+  "accepted": "first_try",
+  "model": "hand-written",
+  "date": "2026-12-01"
+}

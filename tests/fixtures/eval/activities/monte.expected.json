@@ -1,0 +1,12 @@
+{
+  "reading": {
+    "type": "hike",
+    "duration_min": 190,
+    "distance_km": 12,
+    "elevation_gain_m": 950,
+    "confidence": "high"
+  },
+  "accepted": "first_try",
+  "model": "hand-written",
+  "date": "2026-12-01"
+}

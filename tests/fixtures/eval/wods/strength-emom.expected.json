@@ -1,0 +1,50 @@
+{
+  "reading": {
+    "format": "mixed",
+    "confidence": "high",
+    "blocks": [
+      {
+        "label": "A",
+        "format": "strength",
+        "sets": 5,
+        "load_pct_1rm": 75,
+        "movements": [
+          {
+            "movement_id": "back_squat",
+            "name": "Back squat",
+            "reps": 5,
+            "load_text": "75%"
+          }
+        ]
+      },
+      {
+        "label": "B",
+        "format": "emom",
+        "duration_min": 12,
+        "every_min": 1,
+        "movements": [
+          {
+            "movement_id": "row",
+            "name": "row",
+            "calories": 12
+          },
+          {
+            "movement_id": "burpee",
+            "name": "burpees",
+            "reps": 10
+          },
+          {
+            "movement_id": "wall_ball",
+            "name": "WB",
+            "reps": 15,
+            "load_kg": 9,
+            "load_text": "9/6"
+          }
+        ]
+      }
+    ]
+  },
+  "accepted": "first_try",
+  "model": "hand-written",
+  "date": "2026-12-01"
+}

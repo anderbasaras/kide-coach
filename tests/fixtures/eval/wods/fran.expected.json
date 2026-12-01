@@ -1,0 +1,38 @@
+{
+  "reading": {
+    "title": "Fran",
+    "format": "for_time",
+    "confidence": "high",
+    "blocks": [
+      {
+        "format": "for_time",
+        "time_cap_min": 10,
+        "movements": [
+          {
+            "movement_id": "thruster",
+            "name": "Thrusters",
+            "reps_per_round": [
+              21,
+              15,
+              9
+            ],
+            "load_kg": 43,
+            "load_text": "43/29 kg"
+          },
+          {
+            "movement_id": "pull_up",
+            "name": "Pull-ups",
+            "reps_per_round": [
+              21,
+              15,
+              9
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "accepted": "first_try",
+  "model": "hand-written",
+  "date": "2026-12-01"
+}
