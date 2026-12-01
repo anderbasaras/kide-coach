@@ -158,6 +158,8 @@ parsed:
   sets: "{value} sets"
   interval: "{work} s on / {rest} s off"
   pct_1rm: "@ {value}% 1RM"
+  pairs: in pairs
+  team: "teams of {value}"
   movement_line: "• {text}"
   unknown_movement: "{name} (?)"
   reps: "{value}"

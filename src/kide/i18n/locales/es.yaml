@@ -157,6 +157,8 @@ parsed:
   sets: "{value} series"
   interval: "{work} s trabajo / {rest} s descanso"
   pct_1rm: "al {value} % del 1RM"
+  pairs: por parejas
+  team: "en equipos de {value}"
   movement_line: "• {text}"
   unknown_movement: "{name} (?)"
   reps: "{value}"

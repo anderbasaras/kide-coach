@@ -63,12 +63,15 @@ def test_hybrid_race_stations_are_covered(catalog):
         ("Sumo Deadlift High Pull", "sumo_deadlift_high_pull"),
         ("Saltos al cajón", "box_jump"),
         ("farmers_carry", "farmers_carry"),
+        ("DB strict press", "dumbbell_strict_press"),
+        ("DB goblet step up", "dumbbell_step_up"),
+        ("Unilateral farmer carry", "farmers_carry"),
+        ("Echo", None),
     ],
 )
 def test_resolve_board_spellings(catalog, written, expected):
     movement = catalog.resolve(written)
-    assert movement is not None, written
-    assert movement.id == expected
+    assert (movement.id if movement else None) == expected, written
 
 
 @pytest.mark.parametrize("written", ["", "sentadilla", "5 burpees", "bike", "something else"])

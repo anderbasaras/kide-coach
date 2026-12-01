@@ -170,3 +170,32 @@ def test_number_formatting():
     assert format_number(1.256, en) == "1.26"
     assert format_duration_min(59.6, en) == "59.6 min"
     assert format_duration_min(120, es) == "2 h 00 min"
+
+
+def test_team_work_is_shown_in_the_block():
+    wod = Wod.model_validate(
+        {
+            "format": "for_time",
+            "confidence": "high",
+            "blocks": [
+                {
+                    "format": "for_time",
+                    "team_size": 2,
+                    "time_cap_min": 40,
+                    "movements": [{"name": "Run", "movement_id": "run", "distance_m": 800}],
+                },
+                {
+                    "format": "intervals",
+                    "team_size": 4,
+                    "rounds": 4,
+                    "work_s": 60,
+                    "rest_s": 180,
+                    "movements": [{"name": "Echo", "movement_id": "air_bike", "duration_s": 60}],
+                },
+            ],
+        }
+    )
+    lines = summarize_wod(wod, t_for("es"), "es", CATALOG).splitlines()
+    assert "For time · límite 40 min · por parejas" in lines
+    assert "Intervalos · 4 rondas · 60 s trabajo / 180 s descanso · en equipos de 4" in lines
+    assert "• 60 s Bici de aire" in lines

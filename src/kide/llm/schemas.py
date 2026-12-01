@@ -135,6 +135,15 @@ class WodBlock(_Schema):
     load_pct_1rm: float | None = Field(
         None, gt=0, le=120, description="Strength intensity as % of 1RM, if written."
     )
+    team_size: int | None = Field(
+        None,
+        ge=2,
+        le=10,
+        description=(
+            "People sharing the work: 2 for 'partner'/'por parejas', 4 for 'teams of 4'/"
+            "'equipos 4'. Null when the athlete works alone."
+        ),
+    )
     movements: list[WodMovement] = Field(min_length=1, max_length=30)
     notes: str | None = Field(
         None,

@@ -175,6 +175,16 @@ movements:
     category: dumbbell
     unit: reps
     aliases: [db box step over, db step over, dumbbell box step over, db bso]
+  - id: dumbbell_strict_press
+    names: {en: Dumbbell strict press, es: Press estricto con mancuernas}
+    category: dumbbell
+    unit: reps
+    aliases: [db strict press, db shoulder press, db press, dumbbell shoulder press, press con mancuernas, press militar con mancuernas]
+  - id: dumbbell_step_up
+    names: {en: Dumbbell step-up, es: Subida al cajón con mancuerna}
+    category: dumbbell
+    unit: reps
+    aliases: [db step up, db goblet step up, goblet step up, step up con mancuerna, step up con mancuernas]
   - id: devil_press
     names: {en: Devil press, es: Devil press}
     category: dumbbell
@@ -464,7 +474,7 @@ movements:
     names: {en: Farmer's carry, es: Paseo del granjero}
     category: odd_object
     unit: m
-    aliases: [farmers carry, farmer carry, farmers walk, farmer walk, paseo del granjero, paseo granjero]
+    aliases: [farmers carry, farmer carry, farmers walk, farmer walk, paseo del granjero, paseo granjero, unilateral farmer carry, single arm farmer carry, suitcase carry]
   - id: sandbag_lunge
     names: {en: Sandbag lunge, es: Zancada con saco}
     category: odd_object

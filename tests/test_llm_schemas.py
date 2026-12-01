@@ -61,6 +61,7 @@ def test_format_becomes_mixed_when_main_blocks_differ_and_ignores_the_warmup():
         (("blocks", 0, "movements", 0, "distance_m"), -5),
         (("blocks", 0, "movements", 0, "reps"), 0),
         (("blocks", 0, "time_cap_min"), 0),
+        (("blocks", 0, "team_size"), 1),
         (("blocks", 0, "format"), "tabata_ish"),
         (("confidence",), "maybe"),
         (("blocks", 0, "movements", 0, "colour"), "red"),

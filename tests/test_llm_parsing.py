@@ -228,6 +228,8 @@ def test_prompt_contents():
     assert "toes_to_bar: Toes-to-bar; t2b" in prompt
     assert "never copy a person's name" in prompt
     assert "Never explain your own choices in any field" in prompt
+    assert "Screenshots of the box's app" in prompt
+    assert "`team_size`" in prompt
     assert "rpe" in prompt
     assert athlete_context(None, "en").startswith("Athlete: sex not stated")
     context = athlete_context("female", "es")

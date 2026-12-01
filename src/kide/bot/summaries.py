@@ -94,6 +94,10 @@ def _block_header(block: WodBlock, t: Translate) -> str:
         details.append(t("parsed.interval", work=block.work_s, rest=block.rest_s or 0))
     if block.load_pct_1rm:
         details.append(t("parsed.pct_1rm", value=format_number(block.load_pct_1rm, t)))
+    if block.team_size:
+        details.append(
+            t("parsed.pairs") if block.team_size == 2 else t("parsed.team", value=block.team_size)
+        )
     parts.append(" · ".join(details))
     return " ".join(parts)
 

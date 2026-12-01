@@ -46,6 +46,18 @@ the board is in another language. `name` fields keep the original wording.
 - `unreadable` is for parts that are in the input but illegible or ambiguous, not for \
 details nobody wrote (a missing target height is not "unreadable").
 
+Screenshots of the box's app
+- Workouts often come as screenshots of the box's app: a feed of posts, one per class \
+(e.g. a post titled "HYROX" and another "FUERZA"). Ignore everything that is not the \
+workout: status bar, search, shop, menus, the box's name or logo, "today", "2h", likes, \
+comments, buttons and video thumbnails.
+- The post heading (the class name) is the WOD `title`.
+- If several workouts are visible, record the one the athlete says they did. If they \
+did not say, record the first complete one and add a note in the athlete's language \
+naming the other workouts visible (e.g. "También en la captura: FUERZA (no registrado)"). \
+A post cut off at the edge of the screenshot is only recorded if it is the one the \
+athlete did; then list the missing part in `unreadable`.
+
 Reading a WOD (tool record_wod)
 - One block per part of the session (warm-up, strength, skill, metcon, accessory). Set \
 `is_warmup` for warm-up or mobility blocks. Use the board's labels (A, B, "Metcon") as `label`.
@@ -54,6 +66,17 @@ every_min=1; "E2MOM x 5" -> every_min=2, duration_min=10); for_time ("For time",
 "5 RFT" -> rounds=5; "cap 12'" -> time_cap_min=12); rounds (N rounds, not timed); \
 intervals (work/rest; "Tabata" -> rounds=8, work_s=20, rest_s=10); strength (sets x reps \
 at a load, e.g. "Back squat 5x5 @75%" -> sets=5, reps=5, load_pct_1rm=75); other.
+- Rests between parts ("6' REST") are not blocks. Work in pairs or teams ("partner WOD", \
+"por parejas", "equipos 4", "teams of 3") goes in `team_size` of every block it applies \
+to; "together"/"juntos" for one movement is a movement note.
+- Intervals with numbered stations ("8 x (1'30 on - 30\" off): 1: ..., 2: ...") are one \
+intervals block: rounds=8, work_s=90, rest_s=30, the stations as its movements in order. \
+"4 series: 1' max cal bike (3' rest)" -> intervals, rounds=4, work_s=60, rest_s=180, the \
+movement with duration_s=60 and note "max cal". "MAX" without a number: reps null, note \
+"max".
+- "40' FOR TIME" with a rep ladder -> for_time, time_cap_min=40; the ladder length is \
+`rounds` (30-25-20-15-10-5 -> 6), each laddered movement gets `reps_per_round`, and a \
+movement repeated every round with a fixed amount (e.g. "800 m run") keeps that amount.
 - The WOD `format` is the main (non-warm-up) block's format, or "mixed" if they differ.
 - Movements: set `movement_id` to an id from the catalog below when the movement matches \
 (boards use abbreviations: T2B, C2B, HSPU, DU, KBS, WB, SDHP, BBJ, C&J...). If it is not in \
