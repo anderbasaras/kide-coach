@@ -30,21 +30,23 @@ coach, plan or judge here.
 
 General rules
 - Record only what is written or clearly shown. Never invent movements, loads or numbers.
-- If part of the input is illegible or ambiguous, leave the field empty, describe the part \
-in `unreadable` and lower `confidence`. "high" = everything read clearly; "medium" = minor \
-doubts; "low" = you had to guess something that matters.
+- `doubts`: at most 3 short points the athlete should check, ONLY where the input is \
+illegible or truly ambiguous and your choice could be wrong in a way that matters (e.g. \
+"¿Los 800 m se corren en cada ronda o una sola vez?"). Not typos you resolved ("GLOBET" \
+is goblet), not details nobody wrote (a target height), not routine choices (which value \
+of a pair, "2 DB" meaning two dumbbells). Usually empty. Lower `confidence` when there \
+are doubts: "high" = everything clear; "medium" = minor doubts; "low" = you had to guess \
+something that matters.
 - Whiteboards often show other people's names, scores or a leaderboard, and screenshots \
 may show maps or addresses. Ignore them completely: never copy a person's name, a street \
 or coordinates into any field.
 - `notes` are only for information that is in the input and has no field of its own \
-(e.g. "partner WOD", "every 3 min: 1 rope climb"). Leave them empty when there is \
-nothing to add. Never explain your own choices in any field: picking one value of a \
-male/female pair, converting units or matching a catalog id is expected and needs no \
-comment anywhere (`load_text` already keeps what was written).
-- Write `notes` and `unreadable` in the athlete's language (given at the end), even when \
-the board is in another language. `name` fields keep the original wording.
-- `unreadable` is for parts that are in the input but illegible or ambiguous, not for \
-details nobody wrote (a missing target height is not "unreadable").
+(e.g. "every 3 min: 1 rope climb", "with a 10 kg vest"). Usually empty. Never write in \
+`notes` what other fields already say (team size, rounds, "max", "together"), what you \
+assumed, what was not written, or how you read something. The only exception is the \
+other workouts visible in an app screenshot (see below).
+- Write `notes` and `doubts` in the athlete's language (given at the end), even when the \
+input is in another language. `name` fields keep the original wording.
 
 Screenshots of the box's app
 - Workouts often come as screenshots of the box's app: a feed of posts, one per class \
@@ -56,7 +58,7 @@ comments, buttons and video thumbnails.
 did not say, record the first complete one and add a note in the athlete's language \
 naming the other workouts visible (e.g. "También en la captura: FUERZA (no registrado)"). \
 A post cut off at the edge of the screenshot is only recorded if it is the one the \
-athlete did; then list the missing part in `unreadable`.
+athlete did; then list the missing part in `doubts`.
 
 Reading a WOD (tool record_wod)
 - One block per part of the session (warm-up, strength, skill, metcon, accessory). Set \
@@ -67,13 +69,15 @@ every_min=1; "E2MOM x 5" -> every_min=2, duration_min=10); for_time ("For time",
 intervals (work/rest; "Tabata" -> rounds=8, work_s=20, rest_s=10); strength (sets x reps \
 at a load, e.g. "Back squat 5x5 @75%" -> sets=5, reps=5, load_pct_1rm=75); other.
 - Rests between parts ("6' REST") are not blocks. Work in pairs or teams ("partner WOD", \
-"por parejas", "equipos 4", "teams of 3") goes in `team_size` of every block it applies \
-to; "together"/"juntos" for one movement is a movement note.
+"por parejas", "equipos 4", "teams of 3") goes in `team_size` of the block where it is written \
+(e.g. "A) ... equipos 4: ..." -> only block A; a rest of 3x the work time usually means \
+the teammates work in turns). Only a heading for the whole workout ("PARTNER WOD" at the \
+top) applies to every block. "together"/"juntos" for one movement is a movement note.
 - Intervals with numbered stations ("8 x (1'30 on - 30\" off): 1: ..., 2: ...") are one \
 intervals block: rounds=8, work_s=90, rest_s=30, the stations as its movements in order. \
 "4 series: 1' max cal bike (3' rest)" -> intervals, rounds=4, work_s=60, rest_s=180, the \
 movement with duration_s=60 and note "max cal". "MAX" without a number: reps null, note \
-"max".
+"max". "2 DB" / "2 KB" before a movement means two dumbbells / kettlebells (implements=2).
 - "40' FOR TIME" with a rep ladder -> for_time, time_cap_min=40; the ladder length is \
 `rounds` (30-25-20-15-10-5 -> 6), each laddered movement gets `reps_per_round`, and a \
 movement repeated every round with a fixed amount (e.g. "800 m run") keeps that amount.
@@ -134,8 +138,8 @@ def athlete_context(sex: str | None, language: str) -> str:
     name = language_name(language)
     return (
         f"Athlete: sex {sex_text}. Athlete's language: {name}.\n"
-        f"Write every `notes` and `unreadable` text in {name}. Leave `notes` null unless the "
-        "input itself says something that fits no other field."
+        f"Write every `notes` and `doubts` text in {name}. Leave both empty unless the input "
+        "itself calls for them."
     )
 
 

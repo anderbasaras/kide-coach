@@ -166,17 +166,18 @@ class Wod(_Schema):
         None,
         max_length=500,
         description=(
-            "Only extra text from the input about the whole workout (e.g. 'partner WOD'). "
-            "Usually null. Never explain your own choices here."
+            "Only extra text from the input about the whole workout that fits no other "
+            "field. Usually null. Never what other fields say, what you assumed or what "
+            "is missing."
         ),
     )
-    unreadable: list[str] = Field(
+    doubts: list[str] = Field(
         default_factory=list,
-        max_length=10,
+        max_length=3,
         description=(
-            "Parts that ARE in the input but are illegible or ambiguous. Not for "
-            "information that is simply not given (e.g. a target height nobody wrote), "
-            "and never for explaining a choice such as which value of a pair was used."
+            "Points the athlete should check: only where the input is illegible or truly "
+            "ambiguous and your reading could be wrong in a way that matters. Not resolved "
+            "typos, not missing details, not routine choices. Usually empty."
         ),
     )
     confidence: Confidence

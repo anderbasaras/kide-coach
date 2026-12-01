@@ -89,7 +89,7 @@ def test_wod_summary_in_english_with_warnings():
         {
             "format": "amrap",
             "confidence": "low",
-            "unreadable": ["second movement"],
+            "doubts": ["second movement"],
             "notes": "Partner WOD",
             "blocks": [
                 {
@@ -129,7 +129,7 @@ def test_wod_summary_in_english_with_warnings():
     assert "Intervals · 8 rounds · 20 s on / 10 s off" in lines
     assert "• Air bike · max cal" in lines
     assert "Notes: Partner WOD" in lines
-    assert "Couldn't read: second movement" in lines
+    assert "Check: second movement" in lines
     assert lines[-1].startswith("⚠️")
 
 

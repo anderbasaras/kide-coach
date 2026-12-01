@@ -173,7 +173,7 @@ parsed:
   level: "Level: {value}"
   result: "Result: {value}"
   notes: "Notes: {value}"
-  unreadable: "Couldn't read: {value}"
+  doubts: "Check: {value}"
   low_confidence: "⚠️ I'm not sure about this reading: please check it."
   distance_km: "{value} km"
   duration_hm: "{hours} h {minutes} min"

@@ -227,11 +227,13 @@ def test_prompt_contents():
     prompt = parse_system_prompt(default_movements())
     assert "toes_to_bar: Toes-to-bar; t2b" in prompt
     assert "never copy a person's name" in prompt
-    assert "Never explain your own choices in any field" in prompt
+    assert "`notes` what other fields already say" in prompt
+    assert "not routine choices" in prompt
+    assert "`doubts`" in prompt and "unreadable" not in prompt
     assert "Screenshots of the box's app" in prompt
-    assert "`team_size`" in prompt
+    assert "`team_size` of the block where it is written" in prompt
     assert "rpe" in prompt
     assert athlete_context(None, "en").startswith("Athlete: sex not stated")
     context = athlete_context("female", "es")
     assert "sex female" in context
-    assert "Write every `notes` and `unreadable` text in Spanish" in context
+    assert "Write every `notes` and `doubts` text in Spanish" in context

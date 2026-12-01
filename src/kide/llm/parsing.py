@@ -254,7 +254,7 @@ class Parser:
                     return outcome
                 nudge = (
                     f"Do not answer in text. Call {tool} now with what you can read; "
-                    "describe anything you cannot read in `unreadable`."
+                    "put anything you cannot read in `doubts`."
                 )
                 messages = [*messages, assistant_turn, {"role": "user", "content": nudge}]
                 continue

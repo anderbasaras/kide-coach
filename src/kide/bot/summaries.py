@@ -67,8 +67,8 @@ def summarize_wod(wod: Wod, t: Translate, locale: str, catalog: MovementCatalog)
         lines.append(" · ".join(footer))
     if wod.notes:
         lines.append(t("parsed.notes", value=wod.notes))
-    if wod.unreadable:
-        lines.append(t("parsed.unreadable", value="; ".join(wod.unreadable)))
+    if wod.doubts:
+        lines.append(t("parsed.doubts", value="; ".join(wod.doubts)))
     if wod.confidence is Confidence.LOW:
         lines.append(t("parsed.low_confidence"))
     return "\n".join(lines)
