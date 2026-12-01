@@ -1,0 +1,55 @@
+{
+  "reading": {
+    "format": "intervals",
+    "confidence": "high",
+    "blocks": [
+      {
+        "label": "A",
+        "format": "intervals",
+        "rounds": 3,
+        "work_s": 60,
+        "rest_s": 120,
+        "team_size": 3,
+        "movements": [
+          {
+            "movement_id": "row",
+            "name": "ROW",
+            "duration_s": 60,
+            "notes": "max cal"
+          }
+        ]
+      },
+      {
+        "label": "B",
+        "format": "intervals",
+        "rounds": 6,
+        "work_s": 60,
+        "rest_s": 30,
+        "movements": [
+          {
+            "movement_id": "sled_push",
+            "name": "SLED PUSH"
+          },
+          {
+            "movement_id": "dumbbell_step_up",
+            "name": "DB STEP UP",
+            "notes": "max"
+          },
+          {
+            "movement_id": "push_up",
+            "name": "PUSH UP",
+            "reps": 10
+          },
+          {
+            "movement_id": "dumbbell_strict_press",
+            "name": "DB STRICT PRESS",
+            "notes": "max"
+          }
+        ]
+      }
+    ]
+  },
+  "accepted": "first_try",
+  "model": "hand-written",
+  "date": "2026-12-01"
+}

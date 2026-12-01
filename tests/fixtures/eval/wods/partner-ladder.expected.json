@@ -1,0 +1,49 @@
+{
+  "reading": {
+    "format": "for_time",
+    "confidence": "high",
+    "blocks": [
+      {
+        "format": "for_time",
+        "time_cap_min": 35,
+        "rounds": 5,
+        "team_size": 2,
+        "movements": [
+          {
+            "movement_id": "run",
+            "name": "RUN",
+            "distance_m": 600,
+            "notes": "juntos"
+          },
+          {
+            "movement_id": "burpee_broad_jump",
+            "name": "BURPEE BROAD JUMP",
+            "reps_per_round": [
+              25,
+              20,
+              15,
+              10,
+              5
+            ]
+          },
+          {
+            "movement_id": "wall_ball",
+            "name": "WALL BALL",
+            "reps_per_round": [
+              10,
+              20,
+              30,
+              40,
+              50
+            ],
+            "load_kg": 9,
+            "load_text": "9/6"
+          }
+        ]
+      }
+    ]
+  },
+  "accepted": "first_try",
+  "model": "hand-written",
+  "date": "2026-12-01"
+}

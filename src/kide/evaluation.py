@@ -150,7 +150,7 @@ def _close(a: float | None, b: float | None, abs_tol: float, rel_tol: float = 0.
     return math.isclose(a, b, abs_tol=abs_tol, rel_tol=rel_tol)
 
 
-_BLOCK_FIELDS = ("format", "is_warmup", "rounds", "sets")
+_BLOCK_FIELDS = ("format", "is_warmup", "rounds", "sets", "team_size")
 _BLOCK_NUMBERS = ("duration_min", "time_cap_min", "every_min", "work_s", "rest_s", "load_pct_1rm")
 _MOVEMENT_EXACT = ("reps", "reps_per_round", "implements")
 _MOVEMENT_NUMBERS = {
